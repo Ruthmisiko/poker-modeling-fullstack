@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* soft app background + typography */
+:root { color-scheme: light; }
+html, body, #__next { height: 100%; }
+body { @apply bg-slate-100 text-slate-800; }
+
+/* subtle felt texture */
+.felt {
+  background: radial-gradient(ellipse at 30% 20%, #0c9f66 0%, #077148 60%, #06573a 100%);
+}

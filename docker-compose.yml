@@ -1,0 +1,51 @@
+# docker-compose.yml  (place at project root)
+
+services:
+  db:
+    image: postgres:15
+    container_name: poker_db
+    environment:
+      POSTGRES_DB: poker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+
+  backend:
+    build: ./backend
+    container_name: poker_backend
+    depends_on:
+      - db
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: poker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "8000:8000"
+    # Run via Poetry to ensure uvicorn is found regardless of venv settings
+    command: ["poetry","run","uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--reload"]
+    # IMPORTANT: do NOT mount ./backend:/app — it would shadow installed deps in the image
+    # volumes:
+    #   - ./backend:/app
+
+  frontend:
+    build: ./frontend
+    container_name: poker_frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    # Avoid mounting ./frontend:/app in the container; it can shadow node_modules from the image
+    # volumes:
+    #   - ./frontend:/app
+    command: ["npm","run","dev"]
+
+volumes:
+  pgdata:
